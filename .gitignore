@@ -1,0 +1,160 @@
+# ═══════════════════════════════════════════════════════════
+# GITIGNORE RAÍZ - EUPHORIA UNDERWEAR
+# ═══════════════════════════════════════════════════════════
+
+# ────────────────────────────────────────────────────────────
+# VARIABLES DE ENTORNO (MUY IMPORTANTE)
+# ────────────────────────────────────────────────────────────
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env*.local
+
+# ────────────────────────────────────────────────────────────
+# DOCKER
+# ────────────────────────────────────────────────────────────
+docker-compose.override.yml
+.docker/
+
+# ────────────────────────────────────────────────────────────
+# BACKEND (JAVA/SPRING BOOT)
+# ────────────────────────────────────────────────────────────
+# Maven
+euphoria-backend/target/
+euphoria-backend/.mvn/wrapper/maven-wrapper.jar
+euphoria-backend/.mvn/timing.properties
+euphoria-backend/pom.xml.tag
+euphoria-backend/pom.xml.releaseBackup
+euphoria-backend/pom.xml.versionsBackup
+euphoria-backend/pom.xml.next
+euphoria-backend/release.properties
+euphoria-backend/dependency-reduced-pom.xml
+euphoria-backend/buildNumber.properties
+
+# IntelliJ IDEA
+euphoria-backend/.idea/
+euphoria-backend/*.iml
+euphoria-backend/*.iws
+euphoria-backend/*.ipr
+euphoria-backend/out/
+
+# Eclipse
+euphoria-backend/.classpath
+euphoria-backend/.project
+euphoria-backend/.settings/
+euphoria-backend/.factorypath
+
+# NetBeans
+euphoria-backend/nbproject/
+euphoria-backend/nbbuild/
+euphoria-backend/dist/
+euphoria-backend/nbdist/
+
+# Logs
+euphoria-backend/*.log
+euphoria-backend/logs/
+
+# ────────────────────────────────────────────────────────────
+# FRONTEND (NEXT.JS/REACT)
+# ────────────────────────────────────────────────────────────
+# Dependencies
+euphoria-frontend/node_modules/
+euphoria-frontend/.pnp/
+euphoria-frontend/.pnp.js
+
+# Next.js
+euphoria-frontend/.next/
+euphoria-frontend/out/
+euphoria-frontend/build/
+euphoria-frontend/dist/
+
+# Debug
+euphoria-frontend/npm-debug.log*
+euphoria-frontend/yarn-debug.log*
+euphoria-frontend/yarn-error.log*
+euphoria-frontend/pnpm-debug.log*
+euphoria-frontend/.pnpm-debug.log*
+
+# Testing
+euphoria-frontend/coverage/
+euphoria-frontend/.nyc_output/
+
+# TypeScript
+euphoria-frontend/*.tsbuildinfo
+euphoria-frontend/next-env.d.ts
+
+# ────────────────────────────────────────────────────────────
+# IDEs y EDITORES (GENERAL)
+# ────────────────────────────────────────────────────────────
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ────────────────────────────────────────────────────────────
+# SISTEMA OPERATIVO
+# ────────────────────────────────────────────────────────────
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+
+# Linux
+*~
+.directory
+.Trash-*
+
+# ────────────────────────────────────────────────────────────
+# BACKUPS Y TEMPORALES
+# ────────────────────────────────────────────────────────────
+*.bak
+*.tmp
+*.temp
+*.old
+*.orig
+*.rej
+*.swp
+*.swo
+*~
+
+# ────────────────────────────────────────────────────────────
+# DATOS SENSIBLES
+# ────────────────────────────────────────────────────────────
+# Archivos con credenciales o datos sensibles
+credentials.json
+secrets.yaml
+private_key.pem
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Bases de datos locales
+*.db
+*.sqlite
+*.sqlite3
+
+# ────────────────────────────────────────────────────────────
+# OTROS
+# ────────────────────────────────────────────────────────────
+# Archivos comprimidos de desarrollo
+*.zip
+*.tar.gz
+*.rar
+
+# Documentación generada
+/docs/build/
