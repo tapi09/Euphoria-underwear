@@ -1,35 +1,37 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // ✅ IMPORTANTE: Habilitar modo standalone para Docker
+  // ✅ Standalone es OBLIGATORIO para Docker eficiente
   output: 'standalone',
   
+  // ✅ Configuración de imágenes para Docker
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-      },
-      {
-        protocol: 'https',
-        hostname: '**.cloudinary.com',
-      },
-    ],
-    // Optimización de imágenes
-    formats: ['image/webp'],
+    // Desactivar optimización de imágenes externas (causa 404 en Docker)
+    unoptimized: true,
+    
+    // Si querés optimización, descomentar esto:
+    // remotePatterns: [
+    //   {
+    //     protocol: 'https',
+    //     hostname: 'images.unsplash.com',
+    //   },
+    // ],
   },
   
-  // Variables de entorno públicas
+  // ✅ Asegurar que Tailwind compile
+  experimental: {
+    // NO usar outputFileTracingRoot (obsoleto en Next.js 14)
+  },
+  
+  // ✅ Optimizaciones
+  compress: true,
+  poweredByHeader: false,
+  reactStrictMode: true,
+  
+  // ✅ Variables de entorno
   env: {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080',
     NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY: process.env.NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY || '',
   },
-  
-  // Optimizaciones
-  compress: true,
-  poweredByHeader: false,
-  
-  // React strict mode
-  reactStrictMode: true,
 }
 
 module.exports = nextConfig

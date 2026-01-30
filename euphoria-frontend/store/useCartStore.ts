@@ -10,12 +10,22 @@ interface CartStore {
   clearCart: () => void
   getTotal: () => number
   getItemCount: () => number
+  // ✅ Nuevo: flag de hidratación
+  _hasHydrated: boolean
+  setHasHydrated: (state: boolean) => void
 }
 
 export const useCartStore = create<CartStore>()(
   persist(
     (set, get) => ({
       items: [],
+      _hasHydrated: false,
+
+      setHasHydrated: (state) => {
+        set({
+          _hasHydrated: state
+        })
+      },
 
       addItem: (product, quantity, variant) => {
         set((state) => {
@@ -70,6 +80,10 @@ export const useCartStore = create<CartStore>()(
     }),
     {
       name: 'cart-storage',
+      // ✅ Callback cuando se hidrata desde localStorage
+      onRehydrateStorage: () => (state) => {
+        state?.setHasHydrated(true)
+      },
     }
   )
 )

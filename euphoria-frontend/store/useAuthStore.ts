@@ -9,6 +9,9 @@ interface AuthStore {
   logout: () => void
   isAuthenticated: () => boolean
   isAdmin: () => boolean
+  _hasHydrated: boolean
+  setHasHydrated: (state: boolean) => void
+  isReady: () => boolean
 }
 
 export const useAuthStore = create<AuthStore>()(
@@ -16,15 +19,28 @@ export const useAuthStore = create<AuthStore>()(
     (set, get) => ({
       user: null,
       token: null,
+      _hasHydrated: false,
+
+      setHasHydrated: (state) => {
+        set({
+          _hasHydrated: state
+        })
+      },
 
       setAuth: (user, token) => {
         set({ user, token })
-        localStorage.setItem('token', token)
+        // ✅ Solo actualizar localStorage en el cliente
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('token', token)
+        }
       },
 
       logout: () => {
         set({ user: null, token: null })
-        localStorage.removeItem('token')
+        // ✅ Solo actualizar localStorage en el cliente
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('token')
+        }
       },
 
       isAuthenticated: () => {
@@ -33,12 +49,21 @@ export const useAuthStore = create<AuthStore>()(
       },
 
       isAdmin: () => {
-        const { user } = get()
+        const { user, _hasHydrated } = get()
+        if (!_hasHydrated) return false
         return user?.role === 'ADMIN'
+      },
+
+      isReady: () => {
+        return get()._hasHydrated
       },
     }),
     {
       name: 'auth-storage',
+      // ✅ Callback cuando se hidrata desde localStorage
+      onRehydrateStorage: () => (state) => {
+        state?.setHasHydrated(true)
+      },
     }
   )
 )

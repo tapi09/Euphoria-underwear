@@ -37,8 +37,14 @@ function LoginForm() {
 
         toast.success('Inicio de sesión exitoso')
 
-        const redirect = searchParams.get('redirect') || '/'
-        router.push(redirect)
+        const redirect = searchParams.get('redirect')
+        if (redirect) {
+          router.push(redirect)
+        } else if (response.data.role === 'ADMIN') {
+          router.push('/admin')
+        } else {
+          router.push('/')
+        }
       }
     } catch (error: any) {
       toast.error(error.response?.data?.error || 'Error al iniciar sesión')
