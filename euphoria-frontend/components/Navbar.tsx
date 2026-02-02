@@ -7,20 +7,15 @@ import { useAuthStore } from '@/store/useAuthStore'
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
-
-  // ✅ Fix hidratación: esperar a que se monte el componente
   const [mounted, setMounted] = useState(false)
 
   const { user, logout, isAuthenticated, _hasHydrated } = useAuthStore()
   const itemCount = useCartStore((state) => state.getItemCount())
 
-  // ✅ Solo ejecutar en el cliente
   useEffect(() => {
     setMounted(true)
   }, [])
 
-  // Si no ha montado o no ha hidratado el store, mostramos un estado "neutro" o el nav básico
-  // para evitar que el layout salte agresivamente o redirija mal.
   const showFullMenu = mounted && _hasHydrated
 
   return (
@@ -40,13 +35,56 @@ export default function Navbar() {
               Categorías
             </Link>
 
+            {/* Menú desplegable de Info */}
+            <div className="relative group">
+              <button className="text-gray-700 hover:text-primary-600 transition-colors flex items-center gap-1">
+                Información
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div className="absolute hidden group-hover:block bg-white shadow-lg rounded-lg mt-2 py-2 w-56">
+                <Link href="/envios" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                  📦 Envíos
+                </Link>
+                <Link href="/cambios-devoluciones" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                  🔄 Cambios y Devoluciones
+                </Link>
+                <Link href="/nosotros" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                  ℹ️ Nosotros
+                </Link>
+                <Link href="/contacto" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                  ✉️ Contacto
+                </Link>
+              </div>
+            </div>
+
             {showFullMenu && isAuthenticated() ? (
               <>
+                {/* Mensaje de bienvenida */}
+                <div className="flex items-center gap-3 px-3 py-2 bg-primary-50 rounded-lg">
+                  <div className="w-8 h-8 bg-primary-600 rounded-full flex items-center justify-center text-white font-bold">
+                    {user?.firstName?.[0]}{user?.lastName?.[0]}
+                  </div>
+                  <div className="text-sm">
+                    <p className="text-gray-500">Hola,</p>
+                    <p className="font-semibold text-gray-900">{user?.firstName}</p>
+                  </div>
+                </div>
+
                 {user?.role === 'ADMIN' && (
-                  <Link href="/admin" className="text-primary-600 font-semibold hover:text-primary-700 transition-colors">
+                  <Link
+                    href="/admin"
+                    className="bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700 transition-colors font-semibold flex items-center gap-2"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
                     Panel Admin
                   </Link>
                 )}
+
                 <Link href="/mis-pedidos" className="text-gray-700 hover:text-primary-600 transition-colors">
                   Mis Pedidos
                 </Link>
@@ -58,12 +96,14 @@ export default function Navbar() {
                 </button>
               </>
             ) : showFullMenu ? (
-              <Link href="/login" className="text-gray-700 hover:text-primary-600 transition-colors">
+              <Link
+                href="/login"
+                className="bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700 transition-colors font-semibold"
+              >
                 Iniciar Sesión
               </Link>
             ) : (
-              // Placeholder mientras hidrata
-              <div className="w-20 h-4 bg-gray-100 animate-pulse rounded"></div>
+              <div className="w-24 h-8 bg-gray-100 animate-pulse rounded"></div>
             )}
 
             <Link href="/carrito" className="relative">
@@ -71,7 +111,7 @@ export default function Navbar() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
               {mounted && itemCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-primary-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                <span className="absolute -top-2 -right-2 bg-primary-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
                   {itemCount}
                 </span>
               )}
@@ -91,15 +131,46 @@ export default function Navbar() {
 
         {/* Mobile Menu */}
         {isOpen && (
-          <div className="md:hidden pb-4">
+          <div className="md:hidden pb-4 border-t">
+            {showFullMenu && isAuthenticated() && user && (
+              <div className="py-3 px-4 bg-primary-50 rounded-lg my-3 flex items-center gap-3">
+                <div className="w-10 h-10 bg-primary-600 rounded-full flex items-center justify-center text-white font-bold">
+                  {user.firstName?.[0]}{user.lastName?.[0]}
+                </div>
+                <div>
+                  <p className="text-sm text-gray-500">Hola,</p>
+                  <p className="font-semibold text-gray-900">{user.firstName} {user.lastName}</p>
+                  <p className="text-xs text-gray-500">{user.email}</p>
+                </div>
+              </div>
+            )}
+
             <Link href="/productos" className="block py-2 text-gray-700">
               Productos
             </Link>
             <Link href="/categorias" className="block py-2 text-gray-700">
               Categorías
             </Link>
+            <Link href="/envios" className="block py-2 text-gray-700">
+              📦 Envíos
+            </Link>
+            <Link href="/cambios-devoluciones" className="block py-2 text-gray-700">
+              🔄 Cambios y Devoluciones
+            </Link>
+            <Link href="/nosotros" className="block py-2 text-gray-700">
+              Nosotros
+            </Link>
+            <Link href="/contacto" className="block py-2 text-gray-700">
+              Contacto
+            </Link>
+
             {showFullMenu && isAuthenticated() ? (
               <>
+                {user?.role === 'ADMIN' && (
+                  <Link href="/admin" className="block py-2 text-primary-600 font-semibold">
+                    ⚙️ Panel Admin
+                  </Link>
+                )}
                 <Link href="/mis-pedidos" className="block py-2 text-gray-700">
                   Mis Pedidos
                 </Link>
@@ -112,6 +183,7 @@ export default function Navbar() {
                 Iniciar Sesión
               </Link>
             )}
+
             <Link href="/carrito" className="block py-2 text-gray-700">
               Carrito ({itemCount})
             </Link>
