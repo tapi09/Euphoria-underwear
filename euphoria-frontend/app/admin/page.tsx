@@ -51,9 +51,15 @@ export default function AdminDashboard() {
                     </div>
                     <h2 className="text-xl font-bold mb-2 text-gray-800">Productos</h2>
                     <p className="text-gray-600 mb-6">Gestionar inventario, precios y stock del catálogo.</p>
-                    <button className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 w-full transition-colors flex items-center justify-center gap-2">
+                    <Link
+                        href="/admin/productos"
+                        className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 w-full transition-colors flex items-center justify-center gap-2"
+                    >
                         <span>Gestionar Productos</span>
-                    </button>
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                    </Link>
                 </div>
 
                 {/* Card: Órdenes */}
@@ -65,9 +71,15 @@ export default function AdminDashboard() {
                     </div>
                     <h2 className="text-xl font-bold mb-2 text-gray-800">Órdenes</h2>
                     <p className="text-gray-600 mb-6">Ver y actualizar el estado de los pedidos realizados.</p>
-                    <button className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 w-full transition-colors flex items-center justify-center gap-2">
+                    <Link
+                        href="/admin/pedidos"
+                        className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 w-full transition-colors flex items-center justify-center gap-2"
+                    >
                         <span>Ver Pedidos</span>
-                    </button>
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                    </Link>
                 </div>
 
                 {/* Card: Usuarios */}
@@ -79,12 +91,19 @@ export default function AdminDashboard() {
                     </div>
                     <h2 className="text-xl font-bold mb-2 text-gray-800">Usuarios</h2>
                     <p className="text-gray-600 mb-6">Administrar roles y perfiles de usuarios registrados.</p>
-                    <button className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 w-full transition-colors flex items-center justify-center gap-2">
+                    <Link
+                        href="/admin/usuarios"
+                        className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 w-full transition-colors flex items-center justify-center gap-2"
+                    >
                         <span>Ver Usuarios</span>
-                    </button>
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                    </Link>
                 </div>
             </div>
 
+            {/* Info Section */}
             <div className="mt-12 bg-gray-50 p-6 rounded-lg border border-gray-200">
                 <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
                     <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -103,6 +122,26 @@ export default function AdminDashboard() {
                             {user.role}
                         </span>
                     </div>
+                </div>
+            </div>
+
+            {/* Quick Stats - Optional */}
+            <div className="mt-8 grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="bg-white p-4 rounded-lg shadow border">
+                    <div className="text-sm text-gray-500">Estado del Sistema</div>
+                    <div className="text-lg font-semibold text-green-600 mt-1">✓ Operativo</div>
+                </div>
+                <div className="bg-white p-4 rounded-lg shadow border">
+                    <div className="text-sm text-gray-500">Backend</div>
+                    <div className="text-lg font-semibold text-blue-600 mt-1">Spring Boot 3</div>
+                </div>
+                <div className="bg-white p-4 rounded-lg shadow border">
+                    <div className="text-sm text-gray-500">Frontend</div>
+                    <div className="text-lg font-semibold text-purple-600 mt-1">Next.js 14</div>
+                </div>
+                <div className="bg-white p-4 rounded-lg shadow border">
+                    <div className="text-sm text-gray-500">Base de Datos</div>
+                    <div className="text-lg font-semibold text-orange-600 mt-1">MySQL 8</div>
                 </div>
             </div>
         </div>

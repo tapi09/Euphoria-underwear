@@ -157,61 +157,46 @@ public class OrderService {
         
         if (status == OrderStatus.SHIPPED) {
             emailService.sendShippingNotification(order.getUser().getEmail(), orderId);
-}
+        }
     
     return convertToDTO(order);
-}
-
-private OrderDTO convertToDTO(Order order) {
-    ShippingAddressDTO shippingAddress = null;
-    
-    try {
-        if (order.getShippingAddress() != null) {
-            shippingAddress = objectMapper.readValue(order.getShippingAddress(), ShippingAddressDTO.class);
-        }
-    } catch (JsonProcessingException e) {
-        // Log error
     }
-    
-    List<OrderItemDTO> items = order.getItems().stream()
-            .map(this::convertItemToDTO)
-            .toList();
-    
-    return OrderDTO.builder()
+
+    public OrderDTO convertToDTO(Order order) {
+        return OrderDTO.builder()
             .id(order.getId())
             .userId(order.getUser().getId())
             .userEmail(order.getUser().getEmail())
-            .items(items)
+            .items(order.getItems().stream()
+                    .map(this::convertItemToDTO)
+                    .toList())
             .status(order.getStatus().name())
             .total(order.getTotal())
-            .shippingAddress(shippingAddress)
+            .shippingAddress(convertShippingAddress(order.getShippingAddress()))
             .mercadopagoId(order.getMercadopagoId())
             .paymentType(order.getPaymentType())
             .paymentStatus(order.getPaymentStatus())
             .trackingNumber(order.getTrackingNumber())
             .createdAt(order.getCreatedAt())
             .build();
-}
-
-private OrderItemDTO convertItemToDTO(OrderItem item) {
-    ProductVariantDTO variant = null;
-    
-    try {
-        if (item.getVariantInfo() != null) {
-            variant = objectMapper.readValue(item.getVariantInfo(), ProductVariantDTO.class);
-        }
-    } catch (JsonProcessingException e) {
-        // Log error
     }
-    
-    return OrderItemDTO.builder()
+
+    private OrderItemDTO convertItemToDTO(OrderItem item) {
+        return OrderItemDTO.builder()
             .id(item.getId())
             .productId(item.getProduct().getId())
             .productName(item.getProduct().getName())
             .productImage(item.getProduct().getMainImage())
             .quantity(item.getQuantity())
             .price(item.getPrice())
-            .variant(variant)
             .build();
-}
+    }
+
+    private ShippingAddressDTO convertShippingAddress(String jsonAddress) {
+        try {
+            return objectMapper.readValue(jsonAddress, ShippingAddressDTO.class);
+        } catch (JsonProcessingException e) {
+            return null;
+            }
+    }
 }

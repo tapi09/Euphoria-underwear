@@ -1,32 +1,23 @@
 import { Metadata } from 'next'
 import ProductDetailClient from './ProductDetailClient'
-import { productAPI } from '@/lib/api'
 
 interface Props {
-  params: { slug: string }
+  params: Promise<{ slug: string }> // ✅ Next.js 14+ usa Promise
 }
 
+// ✅ CORREGIDO: awaitar params
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  try {
-    const response = await productAPI.getBySlug(params.slug)
-    const product = response.data
+  const resolvedParams = await params // ✅ Importante en Next.js 14+
 
-    return {
-      title: product?.metaTitle || `${product?.name} | Euphoria Underwear`,
-      description: product?.metaDescription || product?.description,
-      openGraph: {
-        title: product?.name,
-        description: product?.description,
-        images: [product?.mainImage || ''],
-      },
-    }
-  } catch (error) {
-    return {
-      title: 'Producto | Euphoria Underwear',
-    }
+  return {
+    title: `${resolvedParams.slug} | Euphoria Underwear`,
+    description: 'Producto de Euphoria Underwear',
   }
 }
 
-export default function ProductDetailPage({ params }: Props) {
-  return <ProductDetailClient slug={params.slug} />
+// ✅ CORREGIDO: awaitar params
+export default async function ProductDetailPage({ params }: Props) {
+  const resolvedParams = await params // ✅ Importante en Next.js 14+
+
+  return <ProductDetailClient slug={resolvedParams.slug} />
 }
