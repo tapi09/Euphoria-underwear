@@ -4,6 +4,7 @@ import com.euphoria.dto.ApiResponse;
 import com.euphoria.dto.CreateProductDTO;
 import com.euphoria.dto.PageResponse;
 import com.euphoria.dto.ProductDTO;
+import com.euphoria.dto.UpdateProductDTO;
 import com.euphoria.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -59,7 +60,7 @@ public class ProductController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<ProductDTO>> updateProduct(
             @PathVariable Long id,
-            @Valid @RequestBody CreateProductDTO dto
+            @Valid @RequestBody UpdateProductDTO dto
     ) {
         ProductDTO product = productService.updateProduct(id, dto);
         return ResponseEntity.ok(ApiResponse.success("Producto actualizado exitosamente", product));
@@ -70,5 +71,23 @@ public class ProductController {
     public ResponseEntity<ApiResponse<Void>> deleteProduct(@PathVariable Long id) {
         productService.deleteProduct(id);
         return ResponseEntity.ok(ApiResponse.success("Producto eliminado exitosamente", null));
+    }
+    
+    @PatchMapping("/{id}/toggle-active")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<ProductDTO>> toggleProductActive(@PathVariable Long id) {
+        ProductDTO product = productService.toggleProductActive(id);
+        String message = product.getActive() ? "Producto activado" : "Producto desactivado";
+        return ResponseEntity.ok(ApiResponse.success(message, product));
+    }
+    
+    @PatchMapping("/{id}/update-stock")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<ProductDTO>> updateStock(
+            @PathVariable Long id,
+            @RequestParam Integer stock
+    ) {
+        ProductDTO product = productService.updateStock(id, stock);
+        return ResponseEntity.ok(ApiResponse.success("Stock actualizado", product));
     }
 }

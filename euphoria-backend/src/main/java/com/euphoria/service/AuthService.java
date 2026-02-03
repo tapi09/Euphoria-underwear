@@ -78,4 +78,5 @@ public class AuthService {
                 .role(user.getRole().name())
                 .build();
     }
+    
 }

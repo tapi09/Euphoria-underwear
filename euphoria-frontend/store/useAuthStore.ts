@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { User } from '@/types'
+import { useCartStore } from './useCartStore'
 
 interface AuthStore {
   user: User | null
@@ -29,17 +30,26 @@ export const useAuthStore = create<AuthStore>()(
 
       setAuth: (user, token) => {
         set({ user, token })
-        // ✅ Solo actualizar localStorage en el cliente
+        // ✅ Actualizar el userId en el cart store
         if (typeof window !== 'undefined') {
           localStorage.setItem('token', token)
+          localStorage.setItem('userRole', user.role)
+          // Notificar al cart store del login
+          useCartStore.getState().setUserId(user.id)
         }
       },
 
       logout: () => {
+        // ✅ CRÍTICO: Limpiar el carrito ANTES de limpiar el auth
+        // Esto asegura que el carrito se asocie correctamente con el usuario que cerró sesión
+        useCartStore.getState().clearCart()
+        useCartStore.getState().setUserId(null)
+
         set({ user: null, token: null })
         // ✅ Solo actualizar localStorage en el cliente
         if (typeof window !== 'undefined') {
           localStorage.removeItem('token')
+          localStorage.removeItem('userRole')
         }
       },
 
@@ -63,6 +73,13 @@ export const useAuthStore = create<AuthStore>()(
       // ✅ Callback cuando se hidrata desde localStorage
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true)
+        // Después de hidratar el auth, actualizar el cart con el userId
+        if (state?.user?.id) {
+          // Usar setTimeout para asegurar que el cart store ya está hidratado
+          setTimeout(() => {
+            useCartStore.getState().setUserId(state.user!.id)
+          }, 100)
+        }
       },
     }
   )

@@ -1,0 +1,105 @@
+spring:
+  application:
+    name: euphoria-underwear
+  
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${MYSQL_DATABASE:euphoria_db}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${MYSQL_USER:Caro}
+    password: ${MYSQL_PASSWORD:Carolina1234}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 10
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: false
+    open-in-view: false
+  
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 5MB
+      max-request-size: 25MB
+      file-size-threshold: 2MB
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+    validate-on-migrate: true
+    clean-disabled: true
+    out-of-order: false
+    
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:dummy@gmail.com}
+    password: ${MAIL_PASSWORD:dummypass}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+  compression:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+  health:
+    mail:
+      enabled: false
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+    expiration: ${JWT_EXPIRATION:86400000}
+  
+  mercadopago:
+    access-token: ${MERCADOPAGO_ACCESS_TOKEN:TEST-dummy-token}
+    public-key: ${MERCADOPAGO_PUBLIC_KEY:TEST-dummy-key}
+    webhook-secret: ${MERCADOPAGO_WEBHOOK_SECRET:dummy-secret}
+  
+  frontend:
+    url: ${FRONTEND_URL:https://euphoria-underwear.com}
+  
+  cors:
+    allowed-origins: ${CORS_ORIGINS:https://euphoria-underwear.com}
+  
+  upload:
+    directory: ${UPLOAD_DIR:/app/uploads}
+    max-file-size: 5242880
+    allowed-types: image/jpeg,image/png,image/webp
+
+logging:
+  level:
+    com.euphoria: INFO
+    org.springframework.security: WARN
+    org.springframework.web: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+  file:
+    name: /var/log/euphoria/application.log
+    max-size: 10MB
+    max-history: 30

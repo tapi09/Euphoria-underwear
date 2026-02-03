@@ -2,6 +2,14 @@ spring:
   application:
     name: euphoria-underwear
   
+  admin:
+    bootstrap:
+      enabled: ${ADMIN_BOOTSTRAP_ENABLED:false}
+      email: ${ADMIN_EMAIL:dummy@gmail.com}
+      password: ${ADMIN_PASSWORD:dummypass}
+      first-name: ${ADMIN_FIRST_NAME:dummy}
+      last-name: ${ADMIN_LAST_NAME:dummy}
+  
   datasource:
     url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${MYSQL_DATABASE:euphoria_db}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
     username: ${MYSQL_USER:Caro}
@@ -24,6 +32,13 @@ spring:
         format_sql: true
     open-in-view: false
   
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 5MB
+      max-request-size: 25MB
+      file-size-threshold: 2MB
+
 
   flyway:
     enabled: true
@@ -45,7 +60,9 @@ spring:
           auth: true
           starttls:
             enable: true
-
+  profiles:
+    active: dev # Para desarrollo
+    #active: prod  # Para produccion
 server:
   port: ${SERVER_PORT:8080}
   error:
@@ -80,6 +97,11 @@ app:
   
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:3000}
+  
+  upload:
+    directory: ${UPLOAD_DIR:/app/uploads}
+    max-file-size: 5242880  # 5MB in bytes
+    allowed-types: image/jpeg,image/png,image/webp
 
 logging:
   level:

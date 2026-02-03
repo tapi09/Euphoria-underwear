@@ -101,6 +101,66 @@ export default function AdminDashboard() {
                         </svg>
                     </Link>
                 </div>
+
+                {/* Card: Categorías */}
+                <div className="bg-white p-6 rounded-lg shadow-md border hover:shadow-lg transition-shadow">
+                    <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mb-4 text-yellow-600">
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                        </svg>
+                    </div>
+                    <h2 className="text-xl font-bold mb-2 text-gray-800">Categorías</h2>
+                    <p className="text-gray-600 mb-6">Gestionar categorías de productos del catálogo.</p>
+                    <Link
+                        href="/admin/categorias"
+                        className="bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-700 w-full transition-colors flex items-center justify-center gap-2"
+                    >
+                        <span>Gestionar Categorías</span>
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                    </Link>
+                </div>
+
+                {/* Card: Contenido */}
+                <div className="bg-white p-6 rounded-lg shadow-md border hover:shadow-lg transition-shadow">
+                    <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-4 text-indigo-600">
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                    </div>
+                    <h2 className="text-xl font-bold mb-2 text-gray-800">Contenido</h2>
+                    <p className="text-gray-600 mb-6">Editar secciones de contenido como "Sobre Nosotros".</p>
+                    <Link
+                        href="/admin/contenido"
+                        className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 w-full transition-colors flex items-center justify-center gap-2"
+                    >
+                        <span>Editar Contenido</span>
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                    </Link>
+                </div>
+
+                {/* Card: Envíos */}
+                <div className="bg-white p-6 rounded-lg shadow-md border hover:shadow-lg transition-shadow">
+                    <div className="w-12 h-12 bg-pink-100 rounded-lg flex items-center justify-center mb-4 text-pink-600">
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
+                        </svg>
+                    </div>
+                    <h2 className="text-xl font-bold mb-2 text-gray-800">Envíos</h2>
+                    <p className="text-gray-600 mb-6">Configurar precios y opciones de envío.</p>
+                    <Link
+                        href="/admin/envios"
+                        className="bg-pink-600 text-white px-4 py-2 rounded hover:bg-pink-700 w-full transition-colors flex items-center justify-center gap-2"
+                    >
+                        <span>Configurar Envíos</span>
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                    </Link>
+                </div>
             </div>
 
             {/* Info Section */}
