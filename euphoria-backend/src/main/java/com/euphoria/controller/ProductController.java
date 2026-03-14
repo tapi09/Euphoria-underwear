@@ -29,10 +29,11 @@ public class ProductController {
             @RequestParam(required = false) String category,
             @RequestParam(required = false) BigDecimal minPrice,
             @RequestParam(required = false) BigDecimal maxPrice,
-            @RequestParam(required = false) String search
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "false") boolean includeInactive
     ) {
         PageResponse<ProductDTO> response = productService.getAllProducts(
-                page, size, sortBy, category, minPrice, maxPrice, search
+                page, size, sortBy, category, minPrice, maxPrice, search, includeInactive
         );
         return ResponseEntity.ok(ApiResponse.success(response));
     }

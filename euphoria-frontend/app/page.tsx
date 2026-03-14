@@ -1,6 +1,10 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import dynamic from 'next/dynamic'
 import ProductGrid from '@/components/ProductGrid'
+
+// Carga dinámica del carousel para evitar problemas de hidratación SSR
+const ProductCarousel = dynamic(() => import('@/components/ProductCarousel'), { ssr: false })
 
 export default function Home() {
   return (
@@ -26,8 +30,16 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Carousel de productos destacados — Bug 5 */}
+      <section className="py-10 bg-white">
+        <div className="container mx-auto px-4">
+          <h2 className="text-3xl font-bold text-center mb-8">Productos Destacados</h2>
+          <ProductCarousel />
+        </div>
+      </section>
+
       {/* Categories */}
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-gray-50">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-center mb-12">Categorías</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

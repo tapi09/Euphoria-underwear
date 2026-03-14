@@ -21,16 +21,16 @@ function LoginForm() {
     setLoading(true)
 
     try {
-      console.log('🔐 Intentando login con:', email)
       const response = await authAPI.login(email, password)
 
-      console.log('📥 Response completa:', response)
-
       if (response.success && response.data) {
-        console.log('✅ Login exitoso')
-        console.log('👤 Usuario:', response.data.email)
-        console.log('🎭 Rol:', response.data.role)
-        console.log('🎫 Token:', response.data.token.substring(0, 20) + '...')
+        // ✅ Logs solo en desarrollo
+        if (process.env.NODE_ENV === 'development') {
+          console.log('✅ Login exitoso')
+          console.log('👤 Usuario:', response.data.email)
+          console.log('🎭 Rol:', response.data.role)
+          // NO loguear el token completo (sensible)
+        }
 
         // Guardar en store
         setAuth(
@@ -40,6 +40,7 @@ function LoginForm() {
             firstName: response.data.firstName,
             lastName: response.data.lastName,
             role: response.data.role,
+            active: true,
           },
           response.data.token
         )
@@ -67,21 +68,22 @@ function LoginForm() {
             console.log('🔀 Redirigiendo a:', redirect)
             router.push(redirect)
           } else if (isAdmin) {
-            console.log('🔀 Redirigiendo a panel admin')
             router.push('/admin')
           } else {
-            console.log('🔀 Redirigiendo a home')
             router.push('/')
           }
         }, 500)
       } else {
-        console.error('❌ Response success es false:', response)
+        if (process.env.NODE_ENV === 'development') {
+          console.error('❌ Response success es false:', response)
+        }
         toast.error('Error en la respuesta del servidor')
       }
     } catch (error: any) {
-      console.error('❌ Error completo:', error)
-      console.error('❌ Error response:', error.response)
-      console.error('❌ Error data:', error.response?.data)
+      // ✅ Logs solo en desarrollo
+      if (process.env.NODE_ENV === 'development') {
+        console.error('❌ Error de login:', error.response?.data?.message || error.message)
+      }
 
       const errorMessage = error.response?.data?.error
         || error.response?.data?.message
@@ -148,14 +150,15 @@ function LoginForm() {
           </button>
         </form>
 
-        {/* Test Credentials Helper */}
-        <div className="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
-          <p className="text-sm font-semibold text-gray-700 mb-2">🧪 Credenciales de prueba:</p>
-          <div className="space-y-1 text-sm text-gray-600">
-            <p><strong>Admin:</strong> admin@euphoria.com</p>
-            <p><strong>Pass:</strong> Admin123!</p>
+        {/* Test Credentials Helper - Only in Development */}
+        {process.env.NODE_ENV === 'development' && (
+          <div className="mt-6 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+            <p className="text-sm font-semibold text-yellow-700 mb-2">🧪 Credenciales de prueba (DESARROLLO):</p>
+            <div className="space-y-1 text-sm text-yellow-600">
+              <p>Contactá al equipo de desarrollo para credenciales de testing</p>
+            </div>
           </div>
-        </div>
+        )}
 
         <p className="text-center mt-6 text-gray-600">
           ¿No tenés cuenta?{' '}

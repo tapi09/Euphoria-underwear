@@ -89,7 +89,7 @@ public class OrderService {
                         .build();
                 orderItem.setProductSnapshot(objectMapper.writeValueAsString(productSnapshot));
             } catch (JsonProcessingException e) {
-                throw new RuntimeException("Error procesando variante", e);
+                throw new RuntimeException("Error procesando variante de producto: " + e.getMessage(), e);
             }
             
             order.getItems().add(orderItem);

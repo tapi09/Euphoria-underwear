@@ -37,6 +37,9 @@ export interface User {
   firstName: string
   lastName: string
   role: string
+  active: boolean
+  phone?: string
+  createdAt?: string
 }
 
 export interface AuthResponse {

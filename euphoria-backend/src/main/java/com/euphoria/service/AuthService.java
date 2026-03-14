@@ -10,6 +10,7 @@ import com.euphoria.repository.UserRepository;
 import com.euphoria.security.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -46,7 +47,8 @@ public class AuthService {
         user = userRepository.save(user);
         
         UserDetails userDetails = userDetailsService.loadUserByUsername(user.getEmail());
-        String jwtToken = jwtService.generateToken(userDetails);
+        // ✅ CRÍTICO: Pasar userId al generar token
+        String jwtToken = jwtService.generateToken(userDetails, user.getId());
         
         return AuthResponseDTO.builder()
                 .token(jwtToken)
@@ -59,15 +61,25 @@ public class AuthService {
     }
     
     public AuthResponseDTO login(AuthRequestDTO request) {
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
-        );
+        try {
+            // ✅ AuthenticationManager valida las credenciales contra BCrypt
+            // Si falla aquí, lanza BadCredentialsException que es capturada por GlobalExceptionHandler
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
+            );
+        } catch (BadCredentialsException e) {
+            // No cambiar el mensaje - mantener genérico por seguridad
+            throw new BadCredentialsException("Credenciales inválidas");
+        } catch (Exception e) {
+            throw new BadCredentialsException("Credenciales inválidas");
+        }
         
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new BadRequestException("Usuario no encontrado"));
+                .orElseThrow(() -> new BadCredentialsException("Credenciales inválidas"));
         
         UserDetails userDetails = userDetailsService.loadUserByUsername(request.getEmail());
-        String jwtToken = jwtService.generateToken(userDetails);
+        // ✅ CRÍTICO: Pasar userId al generar token
+        String jwtToken = jwtService.generateToken(userDetails, user.getId());
         
         return AuthResponseDTO.builder()
                 .token(jwtToken)

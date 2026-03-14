@@ -4,16 +4,9 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
-import api from '@/lib/api';
-
-interface Category {
-  id: number;
-  name: string;
-  slug: string;
-  description: string;
-  imageUrl: string;
-  active: boolean;
-}
+import { categoryAPI } from '@/lib/api';
+import { useAuthStore } from '@/store/useAuthStore';
+import type { Category } from '@/types';
 
 interface CategoryFormData {
   name: string;
@@ -29,9 +22,11 @@ const emptyForm: CategoryFormData = {
 
 export default function AdminCategoriesPage() {
   const router = useRouter();
+  const { user, isAuthenticated, isAdmin, _hasHydrated } = useAuthStore();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   // Modal states
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -41,22 +36,31 @@ export default function AdminCategoriesPage() {
   const [formData, setFormData] = useState<CategoryFormData>(emptyForm);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const userRole = localStorage.getItem('userRole');
+    setMounted(true);
+  }, []);
 
-    if (!token || userRole !== 'ADMIN') {
-      router.push('/login');
-      return;
+  useEffect(() => {
+    if (mounted && _hasHydrated) {
+      if (!isAuthenticated()) {
+        router.push('/login?redirect=/admin/categorias');
+      } else if (!isAdmin()) {
+        router.push('/');
+      }
     }
+  }, [mounted, _hasHydrated, isAuthenticated, isAdmin, router]);
 
-    fetchCategories();
-  }, [router]);
+  useEffect(() => {
+    if (mounted && _hasHydrated && isAdmin()) {
+      fetchCategories();
+    }
+  }, [mounted, _hasHydrated, isAdmin]);
 
   const fetchCategories = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/categories`);
-      const data = await response.json();
-      setCategories(data.data || []);
+      const data = await categoryAPI.getAll();
+      if (Array.isArray(data)) {
+        setCategories(data);
+      }
     } catch (error) {
       console.error('Error al cargar categorías:', error);
       toast.error('Error al cargar categorías');
@@ -67,21 +71,9 @@ export default function AdminCategoriesPage() {
 
   const toggleActive = async (id: number) => {
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/categories/${id}/toggle-active`,
-        {
-          method: 'PATCH',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (response.ok) {
-        toast.success('Estado actualizado');
-        fetchCategories();
-      }
+      await categoryAPI.toggleActive(id);
+      toast.success('Estado actualizado');
+      fetchCategories();
     } catch (error) {
       console.error('Error al cambiar estado:', error);
       toast.error('Error al cambiar estado');
@@ -111,28 +103,14 @@ export default function AdminCategoriesPage() {
 
     setSaving(true);
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/categories`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify(formData),
-      });
-
-      if (response.ok) {
-        toast.success('Categoría creada exitosamente');
-        setShowCreateModal(false);
-        setFormData(emptyForm);
-        fetchCategories();
-      } else {
-        const data = await response.json();
-        toast.error(data.error || 'Error al crear categoría');
-      }
-    } catch (error) {
+      await categoryAPI.create(formData);
+      toast.success('Categoría creada exitosamente');
+      setShowCreateModal(false);
+      setFormData(emptyForm);
+      fetchCategories();
+    } catch (error: any) {
       console.error('Error:', error);
-      toast.error('Error al crear categoría');
+      toast.error(error.response?.data?.error || 'Error al crear categoría');
     } finally {
       setSaving(false);
     }
@@ -147,32 +125,15 @@ export default function AdminCategoriesPage() {
 
     setSaving(true);
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/categories/${editingCategory.id}`,
-        {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`,
-          },
-          body: JSON.stringify(formData),
-        }
-      );
-
-      if (response.ok) {
-        toast.success('Categoría actualizada exitosamente');
-        setShowEditModal(false);
-        setEditingCategory(null);
-        setFormData(emptyForm);
-        fetchCategories();
-      } else {
-        const data = await response.json();
-        toast.error(data.error || 'Error al actualizar categoría');
-      }
-    } catch (error) {
+      await categoryAPI.update(editingCategory.id, formData);
+      toast.success('Categoría actualizada exitosamente');
+      setShowEditModal(false);
+      setEditingCategory(null);
+      setFormData(emptyForm);
+      fetchCategories();
+    } catch (error: any) {
       console.error('Error:', error);
-      toast.error('Error al actualizar categoría');
+      toast.error(error.response?.data?.error || 'Error al actualizar categoría');
     } finally {
       setSaving(false);
     }
@@ -180,32 +141,17 @@ export default function AdminCategoriesPage() {
 
   const handleDeleteCategory = async (id: number) => {
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/categories/${id}`,
-        {
-          method: 'DELETE',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (response.ok) {
-        toast.success('Categoría eliminada');
-        setShowDeleteModal(null);
-        fetchCategories();
-      } else {
-        const data = await response.json();
-        toast.error(data.error || 'Error al eliminar categoría');
-      }
-    } catch (error) {
+      await categoryAPI.delete(id);
+      toast.success('Categoría eliminada');
+      setShowDeleteModal(null);
+      fetchCategories();
+    } catch (error: any) {
       console.error('Error:', error);
-      toast.error('Error al eliminar categoría');
+      toast.error(error.response?.data?.error || 'Error al eliminar categoría');
     }
   };
 
-  if (loading) {
+  if (!mounted || !_hasHydrated || !user) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
@@ -224,7 +170,7 @@ export default function AdminCategoriesPage() {
           <div className="flex gap-3">
             <button
               onClick={openCreateModal}
-              className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 flex items-center gap-2"
+              className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 flex items-center gap-2 shadow transition-all hover:translate-y-[-2px]"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -233,7 +179,7 @@ export default function AdminCategoriesPage() {
             </button>
             <Link
               href="/admin"
-              className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+              className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 shadow"
             >
               ← Volver al Panel
             </Link>
@@ -242,17 +188,17 @@ export default function AdminCategoriesPage() {
 
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          <div className="bg-white p-6 rounded-lg shadow-md border">
+          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
             <div className="text-sm text-gray-500 mb-1">Total Categorías</div>
             <div className="text-2xl font-bold text-gray-900">{categories.length}</div>
           </div>
-          <div className="bg-white p-6 rounded-lg shadow-md border">
+          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
             <div className="text-sm text-gray-500 mb-1">Activas</div>
             <div className="text-2xl font-bold text-green-600">
               {categories.filter(c => c.active).length}
             </div>
           </div>
-          <div className="bg-white p-6 rounded-lg shadow-md border">
+          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
             <div className="text-sm text-gray-500 mb-1">Inactivas</div>
             <div className="text-2xl font-bold text-red-600">
               {categories.filter(c => !c.active).length}
@@ -260,7 +206,7 @@ export default function AdminCategoriesPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow overflow-hidden">
+        <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
@@ -283,14 +229,14 @@ export default function AdminCategoriesPage() {
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {categories.map((category) => (
-                <tr key={category.id} className="hover:bg-gray-50">
+                <tr key={category.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center">
                       {category.imageUrl && (
                         <img
                           src={category.imageUrl}
                           alt={category.name}
-                          className="h-10 w-10 rounded-lg object-cover mr-3"
+                          className="h-10 w-10 rounded-lg object-cover mr-3 border border-gray-200"
                         />
                       )}
                       <div className="text-sm font-medium text-gray-900">{category.name}</div>
@@ -307,9 +253,9 @@ export default function AdminCategoriesPage() {
                   <td className="px-6 py-4 whitespace-nowrap">
                     <button
                       onClick={() => toggleActive(category.id)}
-                      className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full cursor-pointer transition-colors ${category.active
-                        ? 'bg-green-100 text-green-800 hover:bg-green-200'
-                        : 'bg-red-100 text-red-800 hover:bg-red-200'
+                      className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full cursor-pointer transition-colors border ${category.active
+                        ? 'bg-green-50 text-green-700 border-green-200 hover:bg-green-100'
+                        : 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100'
                         }`}
                     >
                       {category.active ? 'Activa' : 'Inactiva'}
@@ -333,15 +279,20 @@ export default function AdminCategoriesPage() {
               ))}
             </tbody>
           </table>
+          {categories.length === 0 && !loading && (
+            <div className="text-center py-12 text-gray-500">
+              No hay categorías registradas.
+            </div>
+          )}
         </div>
       </div>
 
       {/* Create Category Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg p-6 max-w-lg w-full">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-2xl p-6 max-w-lg w-full border border-gray-100">
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xl font-bold">Nueva Categoría</h3>
+              <h3 className="text-xl font-bold text-gray-900">Nueva Categoría</h3>
               <button
                 onClick={() => setShowCreateModal(false)}
                 className="text-gray-400 hover:text-gray-600"
@@ -361,7 +312,7 @@ export default function AdminCategoriesPage() {
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
                   placeholder="Nombre de la categoría"
                 />
               </div>
@@ -374,7 +325,7 @@ export default function AdminCategoriesPage() {
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
                   placeholder="Descripción de la categoría"
                 />
               </div>
@@ -387,7 +338,7 @@ export default function AdminCategoriesPage() {
                   type="text"
                   value={formData.imageUrl}
                   onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
                   placeholder="https://..."
                 />
               </div>
@@ -396,14 +347,14 @@ export default function AdminCategoriesPage() {
             <div className="flex justify-end gap-3 mt-6 pt-4 border-t">
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700"
               >
                 Cancelar
               </button>
               <button
                 onClick={handleCreateCategory}
                 disabled={saving}
-                className="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50"
+                className="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 font-medium"
               >
                 {saving ? 'Guardando...' : 'Crear Categoría'}
               </button>
@@ -414,10 +365,10 @@ export default function AdminCategoriesPage() {
 
       {/* Edit Category Modal */}
       {showEditModal && editingCategory && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg p-6 max-w-lg w-full">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-2xl p-6 max-w-lg w-full border border-gray-100">
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xl font-bold">Editar Categoría</h3>
+              <h3 className="text-xl font-bold text-gray-900">Editar Categoría</h3>
               <button
                 onClick={() => { setShowEditModal(false); setEditingCategory(null); }}
                 className="text-gray-400 hover:text-gray-600"
@@ -437,7 +388,7 @@ export default function AdminCategoriesPage() {
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
                 />
               </div>
 
@@ -449,7 +400,7 @@ export default function AdminCategoriesPage() {
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
                 />
               </div>
 
@@ -461,7 +412,7 @@ export default function AdminCategoriesPage() {
                   type="text"
                   value={formData.imageUrl}
                   onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
                 />
               </div>
             </div>
@@ -469,14 +420,14 @@ export default function AdminCategoriesPage() {
             <div className="flex justify-end gap-3 mt-6 pt-4 border-t">
               <button
                 onClick={() => { setShowEditModal(false); setEditingCategory(null); }}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700"
               >
                 Cancelar
               </button>
               <button
                 onClick={handleUpdateCategory}
                 disabled={saving}
-                className="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50"
+                className="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 font-medium"
               >
                 {saving ? 'Guardando...' : 'Guardar Cambios'}
               </button>
@@ -487,22 +438,22 @@ export default function AdminCategoriesPage() {
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full">
-            <h3 className="text-lg font-bold mb-4">Confirmar Eliminación</h3>
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-2xl p-6 max-w-md w-full border border-gray-100">
+            <h3 className="text-xl font-bold mb-4 text-gray-900">Confirmar Eliminación</h3>
             <p className="text-gray-600 mb-6">
               ¿Estás seguro de que querés eliminar esta categoría? Esta acción no se puede deshacer.
             </p>
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setShowDeleteModal(null)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700 font-medium"
               >
                 Cancelar
               </button>
               <button
                 onClick={() => handleDeleteCategory(showDeleteModal)}
-                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium shadow-md"
               >
                 Eliminar
               </button>

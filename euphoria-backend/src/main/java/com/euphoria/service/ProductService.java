@@ -29,18 +29,24 @@ public class ProductService {
     
     @Transactional(readOnly = true)
     public PageResponse<ProductDTO> getAllProducts(int page, int size, String sortBy, String category, 
-                                                     BigDecimal minPrice, BigDecimal maxPrice, String search) {
+                                                     BigDecimal minPrice, BigDecimal maxPrice, String search, boolean includeInactive) {
         Sort sort = Sort.by(Sort.Direction.DESC, sortBy != null ? sortBy : "createdAt");
         Pageable pageable = PageRequest.of(page, size, sort);
         
         Page<Product> productPage;
         
         if (search != null && !search.isBlank()) {
-            productPage = productRepository.searchProducts(search, pageable);
+            productPage = includeInactive 
+                ? productRepository.searchProductsAll(search, pageable)
+                : productRepository.searchProducts(search, pageable);
         } else if (category != null || minPrice != null || maxPrice != null) {
-            productPage = productRepository.findWithFilters(category, minPrice, maxPrice, pageable);
+            productPage = includeInactive
+                ? productRepository.findWithFiltersAll(category, minPrice, maxPrice, pageable)
+                : productRepository.findWithFilters(category, minPrice, maxPrice, pageable);
         } else {
-            productPage = productRepository.findByActiveTrue(pageable);
+            productPage = includeInactive
+                ? productRepository.findAll(pageable)
+                : productRepository.findByActiveTrue(pageable);
         }
         
         List<ProductDTO> products = productPage.getContent().stream()

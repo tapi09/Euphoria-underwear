@@ -2,14 +2,6 @@ spring:
   application:
     name: euphoria-underwear
   
-  admin:
-    bootstrap:
-      enabled: ${ADMIN_BOOTSTRAP_ENABLED:false}
-      email: ${ADMIN_EMAIL:dummy@gmail.com}
-      password: ${ADMIN_PASSWORD:dummypass}
-      first-name: ${ADMIN_FIRST_NAME:dummy}
-      last-name: ${ADMIN_LAST_NAME:dummy}
-  
   datasource:
     url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${MYSQL_DATABASE:euphoria_db}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
     username: ${MYSQL_USER:Caro}

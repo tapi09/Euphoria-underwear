@@ -75,7 +75,17 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(Arrays.asList(allowedOrigins.split(",")));
+        
+        // ✅ Bug 3 fix: usar allowedOriginPatterns para soportar IPs de red local (LAN).
+        // setAllowedOrigins() no acepta wildcards; setAllowedOriginPatterns() sí.
+        List<String> patterns = new java.util.ArrayList<>(Arrays.asList(allowedOrigins.split(",")));
+        // Agregar patrones LAN para acceso desde celulares/dispositivos en la misma red
+        patterns.add("http://127.0.0.1:*");
+        patterns.add("http://192.168.*.*:*");
+        patterns.add("http://10.*.*.*:*");
+        patterns.add("http://172.16.*.*:*");
+        
+        configuration.setAllowedOriginPatterns(patterns);
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
