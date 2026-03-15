@@ -1,19 +1,55 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useCartStore } from '@/store/useCartStore'
 import { useAuthStore } from '@/store/useAuthStore'
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const [infoOpen, setInfoOpen] = useState(false)
+  const infoTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const infoRef = useRef<HTMLDivElement>(null)
 
   const { user, logout, isAuthenticated, _hasHydrated } = useAuthStore()
   const itemCount = useCartStore((state) => state.getItemCount())
 
   useEffect(() => {
     setMounted(true)
+  }, [])
+
+  // Close info dropdown when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (infoRef.current && !infoRef.current.contains(event.target as Node)) {
+        setInfoOpen(false)
+      }
+    }
+    if (infoOpen) {
+      document.addEventListener('mousedown', handleClickOutside)
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [infoOpen])
+
+  const handleInfoEnter = useCallback(() => {
+    if (infoTimeoutRef.current) {
+      clearTimeout(infoTimeoutRef.current)
+      infoTimeoutRef.current = null
+    }
+    setInfoOpen(true)
+  }, [])
+
+  const handleInfoLeave = useCallback(() => {
+    infoTimeoutRef.current = setTimeout(() => {
+      setInfoOpen(false)
+    }, 200)
+  }, [])
+
+  const handleInfoClick = useCallback(() => {
+    setInfoOpen((prev) => !prev)
   }, [])
 
   const showFullMenu = mounted && _hasHydrated
@@ -35,33 +71,68 @@ export default function Navbar() {
               Categorías
             </Link>
 
-            {/* Menú desplegable de Info */}
-            <div className="relative group">
-              <button className="text-gray-700 hover:text-primary-600 transition-colors flex items-center gap-1">
+            {/* Dropdown — Información */}
+            <div
+              ref={infoRef}
+              className="relative"
+              onMouseEnter={handleInfoEnter}
+              onMouseLeave={handleInfoLeave}
+            >
+              <button
+                onClick={handleInfoClick}
+                className="text-gray-700 hover:text-primary-600 transition-colors flex items-center gap-1"
+              >
                 Información
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg
+                  className={`w-4 h-4 transition-transform duration-200 ${infoOpen ? 'rotate-180' : ''}`}
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
-              <div className="absolute hidden group-hover:block bg-white shadow-lg rounded-lg mt-2 py-2 w-56">
-                <Link href="/envios" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">
-                  📦 Envíos
-                </Link>
-                <Link href="/cambios-devoluciones" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">
-                  🔄 Cambios y Devoluciones
-                </Link>
-                <Link href="/nosotros" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">
-                  ℹ️ Nosotros
-                </Link>
-                <Link href="/contacto" className="block px-4 py-2 text-gray-700 hover:bg-gray-100">
-                  ✉️ Contacto
-                </Link>
-              </div>
+              {infoOpen && (
+                <div
+                  className="absolute left-0 bg-white shadow-lg rounded-lg mt-2 py-2 w-56 z-50 border border-gray-100"
+                  onMouseEnter={handleInfoEnter}
+                  onMouseLeave={handleInfoLeave}
+                >
+                  <Link
+                    href="/envios"
+                    className="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors"
+                    onClick={() => setInfoOpen(false)}
+                  >
+                    📦 Envíos
+                  </Link>
+                  <Link
+                    href="/cambios-devoluciones"
+                    className="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors"
+                    onClick={() => setInfoOpen(false)}
+                  >
+                    🔄 Cambios y Devoluciones
+                  </Link>
+                  <Link
+                    href="/nosotros"
+                    className="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors"
+                    onClick={() => setInfoOpen(false)}
+                  >
+                    ℹ️ Nosotros
+                  </Link>
+                  <Link
+                    href="/contacto"
+                    className="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors"
+                    onClick={() => setInfoOpen(false)}
+                  >
+                    ✉️ Contacto
+                  </Link>
+                </div>
+              )}
             </div>
 
             {showFullMenu && isAuthenticated() ? (
               <>
-                {/* Mensaje de bienvenida */}
+                {/* Welcome badge */}
                 <div className="flex items-center gap-3 px-3 py-2 bg-primary-50 rounded-lg">
                   <div className="w-8 h-8 bg-primary-600 rounded-full flex items-center justify-center text-white font-bold">
                     {user?.firstName?.[0]}{user?.lastName?.[0]}
@@ -145,46 +216,46 @@ export default function Navbar() {
               </div>
             )}
 
-            <Link href="/productos" className="block py-2 text-gray-700">
+            <Link href="/productos" className="block py-2 text-gray-700" onClick={() => setIsOpen(false)}>
               Productos
             </Link>
-            <Link href="/categorias" className="block py-2 text-gray-700">
+            <Link href="/categorias" className="block py-2 text-gray-700" onClick={() => setIsOpen(false)}>
               Categorías
             </Link>
-            <Link href="/envios" className="block py-2 text-gray-700">
+            <Link href="/envios" className="block py-2 text-gray-700" onClick={() => setIsOpen(false)}>
               📦 Envíos
             </Link>
-            <Link href="/cambios-devoluciones" className="block py-2 text-gray-700">
+            <Link href="/cambios-devoluciones" className="block py-2 text-gray-700" onClick={() => setIsOpen(false)}>
               🔄 Cambios y Devoluciones
             </Link>
-            <Link href="/nosotros" className="block py-2 text-gray-700">
+            <Link href="/nosotros" className="block py-2 text-gray-700" onClick={() => setIsOpen(false)}>
               Nosotros
             </Link>
-            <Link href="/contacto" className="block py-2 text-gray-700">
+            <Link href="/contacto" className="block py-2 text-gray-700" onClick={() => setIsOpen(false)}>
               Contacto
             </Link>
 
             {showFullMenu && isAuthenticated() ? (
               <>
                 {user?.role === 'ADMIN' && (
-                  <Link href="/admin" className="block py-2 text-primary-600 font-semibold">
+                  <Link href="/admin" className="block py-2 text-primary-600 font-semibold" onClick={() => setIsOpen(false)}>
                     ⚙️ Panel Admin
                   </Link>
                 )}
-                <Link href="/mis-pedidos" className="block py-2 text-gray-700">
+                <Link href="/mis-pedidos" className="block py-2 text-gray-700" onClick={() => setIsOpen(false)}>
                   Mis Pedidos
                 </Link>
-                <button onClick={logout} className="block py-2 text-gray-700 w-full text-left">
+                <button onClick={() => { logout(); setIsOpen(false); }} className="block py-2 text-gray-700 w-full text-left">
                   Cerrar Sesión
                 </button>
               </>
             ) : showFullMenu && (
-              <Link href="/login" className="block py-2 text-gray-700">
+              <Link href="/login" className="block py-2 text-gray-700" onClick={() => setIsOpen(false)}>
                 Iniciar Sesión
               </Link>
             )}
 
-            <Link href="/carrito" className="block py-2 text-gray-700">
+            <Link href="/carrito" className="block py-2 text-gray-700" onClick={() => setIsOpen(false)}>
               Carrito ({itemCount})
             </Link>
           </div>

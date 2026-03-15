@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: euphoria-underwear-test
+  
+  datasource:
+    url: jdbc:mysql://localhost:3306/euphoria_db_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true
+    username: root
+    password: test
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 2
+      minimum-idle: 1
+  
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: false
+    open-in-view: false
+  
+  flyway:
+    enabled: false
+  
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 5MB
+      max-request-size: 25MB
+  
+  admin:
+    bootstrap:
+      enabled: false
+
+server:
+  port: 8080
+
+app:
+  jwt:
+    secret: test-secret-key-do-not-use-in-production-this-is-for-testing-only
+    expiration: 86400000
+  
+  cors:
+    allowed-origins: http://localhost:3000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always

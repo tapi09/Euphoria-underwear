@@ -21,7 +21,12 @@ import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 
 /**
- * ✅ CORREGIDO: Servicio JWT con roles incluidos en claims
+ * ✅ CORREGIDO: Servicio JWT con roles e ID de usuario incluidos en claims
+ * 
+ * Mejoras:
+ * - userId ahora se incluye en los claims
+ * - Permite extraer el ID del usuario directamente del token
+ * - No necesita parsing confuso del email
  */
 @Service
 public class JwtService {
@@ -34,6 +39,15 @@ public class JwtService {
     
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
+    }
+    
+    /**
+     * Extrae el userId del token
+     */
+    public Long extractUserId(String token) {
+        final Claims claims = extractAllClaims(token);
+        Number userId = (Number) claims.get("userId");
+        return userId != null ? userId.longValue() : null;
     }
     
     @SuppressWarnings("unchecked")
@@ -56,6 +70,23 @@ public class JwtService {
                 .collect(Collectors.toList());
         
         extraClaims.put("authorities", authorities);
+        
+        return generateToken(extraClaims, userDetails);
+    }
+    
+    /**
+     * Genera token con userId incluido
+     * Se llama desde AuthService pasando el userId
+     */
+    public String generateToken(UserDetails userDetails, Long userId) {
+        Map<String, Object> extraClaims = new HashMap<>();
+        
+        List<String> authorities = userDetails.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toList());
+        
+        extraClaims.put("authorities", authorities);
+        extraClaims.put("userId", userId);  // ← CRÍTICO: userId en claims
         
         return generateToken(extraClaims, userDetails);
     }

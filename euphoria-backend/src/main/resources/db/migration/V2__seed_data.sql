@@ -1,9 +1,5 @@
 -- V2__seed_data.sql
 
--- Admin user (password: Admin123!)
-INSERT INTO users (email, password, first_name, last_name, user_role, active) VALUES
-('admin@euphoria.com', '$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewY5GyE8dFlLKxwK', 'Admin', 'Euphoria', 'ADMIN', TRUE);
-
 -- Categories
 INSERT INTO categories (name, slug, description, active) VALUES
 ('Conjuntos', 'conjuntos', 'Conjuntos de lencería femenina', TRUE),

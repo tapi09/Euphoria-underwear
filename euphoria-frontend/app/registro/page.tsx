@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { toast } from 'react-hot-toast'
 import { authAPI } from '@/lib/api'
 import { useAuthStore } from '@/store/useAuthStore'
+import { validatePassword, getPasswordStrength, STRENGTH_COLORS } from '@/lib/passwordValidator'
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -20,9 +21,26 @@ export default function RegisterPage() {
     phone: '',
   })
   const [loading, setLoading] = useState(false)
+  const [passwordErrors, setPasswordErrors] = useState<string[]>([])
+  const [passwordStrength, setPasswordStrength] = useState<'weak' | 'fair' | 'good' | 'strong'>('weak')
+
+  const handlePasswordChange = (value: string) => {
+    setFormData({ ...formData, password: value })
+
+    const validation = validatePassword(value)
+    setPasswordErrors(validation.errors)
+    setPasswordStrength(getPasswordStrength(value))
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+
+    // Validar contraseña
+    const validation = validatePassword(formData.password)
+    if (!validation.isValid) {
+      toast.error('Contraseña no cumple los requisitos')
+      return
+    }
 
     if (formData.password !== formData.confirmPassword) {
       toast.error('Las contraseñas no coinciden')
@@ -48,6 +66,7 @@ export default function RegisterPage() {
             firstName: response.data.firstName,
             lastName: response.data.lastName,
             role: response.data.role,
+            active: true,
           },
           response.data.token
         )
@@ -56,7 +75,10 @@ export default function RegisterPage() {
         router.push('/')
       }
     } catch (error: any) {
-      toast.error(error.response?.data?.error || 'Error al registrarse')
+      const errorMsg = error.response?.data?.error
+        || error.response?.data?.message
+        || 'Error al registrarse'
+      toast.error(errorMsg)
     } finally {
       setLoading(false)
     }
@@ -116,11 +138,52 @@ export default function RegisterPage() {
             <input
               type="password"
               required
-              minLength={6}
-              className="w-full border rounded-lg px-4 py-2"
+              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-primary-600 focus:border-transparent"
               value={formData.password}
-              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+              onChange={(e) => handlePasswordChange(e.target.value)}
             />
+
+            {/* Password Strength Indicator */}
+            {formData.password && (
+              <div className="mt-3 space-y-2">
+                {/* Strength Bar */}
+                <div className="flex items-center gap-2">
+                  <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full transition-all ${STRENGTH_COLORS[passwordStrength]}`}
+                      style={{
+                        width: passwordStrength === 'weak' ? '25%' :
+                          passwordStrength === 'fair' ? '50%' :
+                            passwordStrength === 'good' ? '75%' : '100%'
+                      }}
+                    />
+                  </div>
+                  <span className="text-xs font-semibold capitalize text-gray-600">
+                    {passwordStrength === 'weak' ? 'Débil' :
+                      passwordStrength === 'fair' ? 'Regular' :
+                        passwordStrength === 'good' ? 'Buena' : 'Fuerte'}
+                  </span>
+                </div>
+
+                {/* Error Messages */}
+                {passwordErrors.length > 0 && (
+                  <div className="text-xs space-y-1">
+                    {passwordErrors.map((error, idx) => (
+                      <p key={idx} className="text-red-600 flex items-center gap-1">
+                        <span>✗</span> {error}
+                      </p>
+                    ))}
+                  </div>
+                )}
+
+                {/* Requirements Met */}
+                {passwordErrors.length === 0 && formData.password && (
+                  <p className="text-xs text-green-600 flex items-center gap-1">
+                    <span>✓</span> Contraseña válida
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           <div>
@@ -128,11 +191,19 @@ export default function RegisterPage() {
             <input
               type="password"
               required
-              minLength={6}
-              className="w-full border rounded-lg px-4 py-2"
+              className={`w-full border rounded-lg px-4 py-2 focus:ring-2 focus:border-transparent ${formData.confirmPassword && formData.password !== formData.confirmPassword
+                  ? 'border-red-500 focus:ring-red-600'
+                  : 'border-gray-300 focus:ring-primary-600'
+                }`}
               value={formData.confirmPassword}
               onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
             />
+            {formData.confirmPassword && formData.password !== formData.confirmPassword && (
+              <p className="text-xs text-red-600 mt-1">Las contraseñas no coinciden</p>
+            )}
+            {formData.confirmPassword && formData.password === formData.confirmPassword && (
+              <p className="text-xs text-green-600 mt-1">Las contraseñas coinciden</p>
+            )}
           </div>
 
           <button

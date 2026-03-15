@@ -7,6 +7,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -20,6 +21,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ProductService {
     
     private final ProductRepository productRepository;
@@ -27,18 +29,24 @@ public class ProductService {
     
     @Transactional(readOnly = true)
     public PageResponse<ProductDTO> getAllProducts(int page, int size, String sortBy, String category, 
-                                                     BigDecimal minPrice, BigDecimal maxPrice, String search) {
+                                                     BigDecimal minPrice, BigDecimal maxPrice, String search, boolean includeInactive) {
         Sort sort = Sort.by(Sort.Direction.DESC, sortBy != null ? sortBy : "createdAt");
         Pageable pageable = PageRequest.of(page, size, sort);
         
         Page<Product> productPage;
         
         if (search != null && !search.isBlank()) {
-            productPage = productRepository.searchProducts(search, pageable);
+            productPage = includeInactive 
+                ? productRepository.searchProductsAll(search, pageable)
+                : productRepository.searchProducts(search, pageable);
         } else if (category != null || minPrice != null || maxPrice != null) {
-            productPage = productRepository.findWithFilters(category, minPrice, maxPrice, pageable);
+            productPage = includeInactive
+                ? productRepository.findWithFiltersAll(category, minPrice, maxPrice, pageable)
+                : productRepository.findWithFilters(category, minPrice, maxPrice, pageable);
         } else {
-            productPage = productRepository.findByActiveTrue(pageable);
+            productPage = includeInactive
+                ? productRepository.findAll(pageable)
+                : productRepository.findByActiveTrue(pageable);
         }
         
         List<ProductDTO> products = productPage.getContent().stream()
@@ -98,36 +106,57 @@ public class ProductService {
         }
         
         product = productRepository.save(product);
+        log.info("✅ Producto creado: {} (ID: {})", product.getName(), product.getId());
         return convertToDTO(product);
     }
     
     @Transactional
-    public ProductDTO updateProduct(Long id, CreateProductDTO dto) {
+    public ProductDTO updateProduct(Long id, UpdateProductDTO dto) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Producto no encontrado"));
         
-        product.setName(dto.getName());
-        product.setSlug(generateSlug(dto.getName()));
-        product.setDescription(dto.getDescription());
-        product.setPrice(dto.getPrice());
-        product.setCategory(dto.getCategory());
-        product.setMainImage(dto.getMainImage());
-        product.setStock(dto.getStock());
-        product.setMetaTitle(dto.getMetaTitle());
-        product.setMetaDescription(dto.getMetaDescription());
+        if (dto.getName() != null) {
+            product.setName(dto.getName());
+            product.setSlug(generateSlug(dto.getName()));
+        }
+        if (dto.getDescription() != null) {
+            product.setDescription(dto.getDescription());
+        }
+        if (dto.getPrice() != null) {
+            product.setPrice(dto.getPrice());
+        }
+        if (dto.getCategory() != null) {
+            product.setCategory(dto.getCategory());
+        }
+        if (dto.getMainImage() != null) {
+            product.setMainImage(dto.getMainImage());
+        }
+        if (dto.getStock() != null) {
+            product.setStock(dto.getStock());
+        }
+        if (dto.getActive() != null) {
+            product.setActive(dto.getActive());
+        }
+        if (dto.getMetaTitle() != null) {
+            product.setMetaTitle(dto.getMetaTitle());
+        }
+        if (dto.getMetaDescription() != null) {
+            product.setMetaDescription(dto.getMetaDescription());
+        }
         
         try {
             if (dto.getImages() != null) {
                 product.setImages(objectMapper.writeValueAsString(dto.getImages()));
             }
             if (dto.getVariants() != null) {
-                product.setVariants(objectMapper.writeValueAsString(dto.getVariants()));
+                product.setVariants(dto.getVariants());
             }
         } catch (JsonProcessingException e) {
             throw new RuntimeException("Error procesando JSON", e);
         }
         
         product = productRepository.save(product);
+        log.info("✅ Producto actualizado: {} (ID: {})", product.getName(), product.getId());
         return convertToDTO(product);
     }
     
@@ -137,6 +166,33 @@ public class ProductService {
                 .orElseThrow(() -> new NotFoundException("Producto no encontrado"));
         product.setActive(false);
         productRepository.save(product);
+        log.info("🗑️  Producto desactivado (soft delete): {} (ID: {})", product.getName(), product.getId());
+    }
+    
+    @Transactional
+    public ProductDTO toggleProductActive(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Producto no encontrado"));
+        product.setActive(!product.getActive());
+        product = productRepository.save(product);
+        log.info("🔄 Producto {} {}: {} (ID: {})", 
+            product.getActive() ? "activado" : "desactivado",
+            product.getActive() ? "✅" : "❌",
+            product.getName(), 
+            product.getId()
+        );
+        return convertToDTO(product);
+    }
+    
+    @Transactional
+    public ProductDTO updateStock(Long id, Integer stock) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Producto no encontrado"));
+        Integer oldStock = product.getStock();
+        product.setStock(stock);
+        product = productRepository.save(product);
+        log.info("📦 Stock actualizado: {} - {} → {} unidades", product.getName(), oldStock, stock);
+        return convertToDTO(product);
     }
     
     private ProductDTO convertToDTO(Product product) {
@@ -151,7 +207,7 @@ public class ProductService {
                 variants = objectMapper.readValue(product.getVariants(), new TypeReference<>() {});
             }
         } catch (JsonProcessingException e) {
-            // Log error but continue
+            log.warn("⚠️  Error al parsear JSON para producto {}: {}", product.getId(), e.getMessage());
         }
         
         return ProductDTO.builder()

@@ -8,6 +8,14 @@ import api from '@/lib/api'
 import type { Order, ApiResponse } from '@/types'
 import Link from 'next/link'
 
+const ORDER_STATUSES = [
+    { value: 'PENDING', label: 'Pendiente', color: 'bg-yellow-100 text-yellow-800' },
+    { value: 'PROCESSING', label: 'En Proceso', color: 'bg-blue-100 text-blue-800' },
+    { value: 'SHIPPED', label: 'Enviado', color: 'bg-purple-100 text-purple-800' },
+    { value: 'DELIVERED', label: 'Entregado', color: 'bg-green-100 text-green-800' },
+    { value: 'CANCELLED', label: 'Cancelado', color: 'bg-red-100 text-red-800' },
+]
+
 export default function AdminOrdersPage() {
     const { user, isAuthenticated, isAdmin, _hasHydrated } = useAuthStore()
     const router = useRouter()
@@ -15,6 +23,7 @@ export default function AdminOrdersPage() {
     const [orders, setOrders] = useState<Order[]>([])
     const [loading, setLoading] = useState(true)
     const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
+    const [updatingStatus, setUpdatingStatus] = useState<number | null>(null)
 
     useEffect(() => {
         setMounted(true)
@@ -39,41 +48,35 @@ export default function AdminOrdersPage() {
     const fetchOrders = async () => {
         try {
             setLoading(true)
-            // ⚠️ NOTA: Este endpoint debe crearse en el backend
             const response = await api.get<ApiResponse<Order[]>>('/admin/orders')
             if (response.data.success && response.data.data) {
                 setOrders(response.data.data)
             }
         } catch (error: any) {
-            // Fallback: usar mock data para demostración
-            const mockOrders: Order[] = []
-            setOrders(mockOrders)
-            toast.error('Endpoint /admin/orders no implementado aún')
+            console.error('Error fetching orders:', error)
+            setOrders([])
         } finally {
             setLoading(false)
         }
     }
 
-    const getStatusColor = (status: string) => {
-        const colors: Record<string, string> = {
-            PENDING: 'bg-yellow-100 text-yellow-800',
-            PROCESSING: 'bg-blue-100 text-blue-800',
-            SHIPPED: 'bg-purple-100 text-purple-800',
-            DELIVERED: 'bg-green-100 text-green-800',
-            CANCELLED: 'bg-red-100 text-red-800',
+    const handleUpdateStatus = async (orderId: number, newStatus: string) => {
+        setUpdatingStatus(orderId)
+        try {
+            const response = await api.patch(`/orders/${orderId}/status?status=${newStatus}`)
+            if (response.data.success) {
+                toast.success('Estado actualizado correctamente')
+                fetchOrders()
+            }
+        } catch (error: any) {
+            toast.error(error.response?.data?.error || 'Error actualizando estado')
+        } finally {
+            setUpdatingStatus(null)
         }
-        return colors[status] || 'bg-gray-100 text-gray-800'
     }
 
-    const getStatusText = (status: string) => {
-        const texts: Record<string, string> = {
-            PENDING: 'Pendiente',
-            PROCESSING: 'En Proceso',
-            SHIPPED: 'Enviado',
-            DELIVERED: 'Entregado',
-            CANCELLED: 'Cancelado',
-        }
-        return texts[status] || status
+    const getStatusConfig = (status: string) => {
+        return ORDER_STATUSES.find(s => s.value === status) || ORDER_STATUSES[0]
     }
 
     if (!mounted || !_hasHydrated || !user) {
@@ -101,7 +104,7 @@ export default function AdminOrdersPage() {
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
                 <div className="bg-white p-6 rounded-lg shadow-md border">
                     <div className="text-sm text-gray-500 mb-1">Total Pedidos</div>
                     <div className="text-2xl font-bold text-gray-900">{orders.length}</div>
@@ -116,6 +119,12 @@ export default function AdminOrdersPage() {
                     <div className="text-sm text-gray-500 mb-1">En Proceso</div>
                     <div className="text-2xl font-bold text-blue-600">
                         {orders.filter(o => o.status === 'PROCESSING').length}
+                    </div>
+                </div>
+                <div className="bg-white p-6 rounded-lg shadow-md border">
+                    <div className="text-sm text-gray-500 mb-1">Enviados</div>
+                    <div className="text-2xl font-bold text-purple-600">
+                        {orders.filter(o => o.status === 'SHIPPED').length}
                     </div>
                 </div>
                 <div className="bg-white p-6 rounded-lg shadow-md border">
@@ -149,9 +158,6 @@ export default function AdminOrdersPage() {
                     <h3 className="text-lg font-medium text-gray-900 mb-2">No hay pedidos aún</h3>
                     <p className="text-gray-500">
                         Los pedidos de los clientes aparecerán aquí cuando se realicen compras.
-                    </p>
-                    <p className="text-sm text-yellow-600 mt-4">
-                        ⚠️ Nota: El endpoint /admin/orders debe implementarse en el backend
                     </p>
                 </div>
             ) : (
@@ -200,26 +206,25 @@ export default function AdminOrdersPage() {
                                             </div>
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
-                                            <span
-                                                className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(
-                                                    order.status
-                                                )}`}
+                                            <select
+                                                value={order.status}
+                                                onChange={(e) => handleUpdateStatus(order.id, e.target.value)}
+                                                disabled={updatingStatus === order.id}
+                                                className={`px-2 py-1 text-xs font-semibold rounded-lg border-0 cursor-pointer ${getStatusConfig(order.status).color} ${updatingStatus === order.id ? 'opacity-50' : ''}`}
                                             >
-                                                {getStatusText(order.status)}
-                                            </span>
+                                                {ORDER_STATUSES.map((status) => (
+                                                    <option key={status.value} value={status.value}>
+                                                        {status.label}
+                                                    </option>
+                                                ))}
+                                            </select>
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                             <button
                                                 onClick={() => setSelectedOrder(order)}
-                                                className="text-primary-600 hover:text-primary-900 mr-4"
+                                                className="text-primary-600 hover:text-primary-900"
                                             >
                                                 Ver Detalle
-                                            </button>
-                                            <button
-                                                onClick={() => toast('Actualizar estado - Próximamente')}
-                                                className="text-green-600 hover:text-green-900"
-                                            >
-                                                Actualizar
                                             </button>
                                         </td>
                                     </tr>
@@ -257,6 +262,25 @@ export default function AdminOrdersPage() {
                         </div>
 
                         <div className="space-y-6">
+                            {/* Status */}
+                            <div className="flex items-center gap-4">
+                                <span className="text-sm font-medium text-gray-700">Estado:</span>
+                                <select
+                                    value={selectedOrder.status}
+                                    onChange={(e) => {
+                                        handleUpdateStatus(selectedOrder.id, e.target.value)
+                                        setSelectedOrder({ ...selectedOrder, status: e.target.value })
+                                    }}
+                                    className={`px-3 py-2 text-sm font-semibold rounded-lg border-0 cursor-pointer ${getStatusConfig(selectedOrder.status).color}`}
+                                >
+                                    {ORDER_STATUSES.map((status) => (
+                                        <option key={status.value} value={status.value}>
+                                            {status.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
                             {/* Customer Info */}
                             <div>
                                 <h4 className="font-semibold mb-2">Cliente</h4>
@@ -305,6 +329,15 @@ export default function AdminOrdersPage() {
                                     <span>${selectedOrder.total.toLocaleString('es-AR')}</span>
                                 </div>
                             </div>
+                        </div>
+
+                        <div className="flex justify-end mt-6 pt-4 border-t">
+                            <button
+                                onClick={() => setSelectedOrder(null)}
+                                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+                            >
+                                Cerrar
+                            </button>
                         </div>
                     </div>
                 </div>

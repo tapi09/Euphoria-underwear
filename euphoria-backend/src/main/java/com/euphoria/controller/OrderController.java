@@ -5,14 +5,15 @@ import com.euphoria.dto.CreateOrderDTO;
 import com.euphoria.dto.OrderDTO;
 import com.euphoria.dto.PageResponse;
 import com.euphoria.entity.OrderStatus;
+import com.euphoria.exception.BadRequestException;
 import com.euphoria.security.JwtService;
 import com.euphoria.service.OrderService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,16 +29,16 @@ public class OrderController {
     @PostMapping
     public ResponseEntity<ApiResponse<OrderDTO>> createOrder(
             @Valid @RequestBody CreateOrderDTO dto,
-            Authentication authentication
+            HttpServletRequest request
     ) {
-        Long userId = getUserIdFromAuth(authentication);
+        Long userId = getUserIdFromRequest(request);
         OrderDTO order = orderService.createOrder(dto, userId);
         return ResponseEntity.ok(ApiResponse.success("Pedido creado exitosamente", order));
     }
     
     @GetMapping("/my-orders")
-    public ResponseEntity<ApiResponse<List<OrderDTO>>> getMyOrders(Authentication authentication) {
-        Long userId = getUserIdFromAuth(authentication);
+    public ResponseEntity<ApiResponse<List<OrderDTO>>> getMyOrders(HttpServletRequest request) {
+        Long userId = getUserIdFromRequest(request);
         List<OrderDTO> orders = orderService.getUserOrders(userId);
         return ResponseEntity.ok(ApiResponse.success(orders));
     }
@@ -45,9 +46,9 @@ public class OrderController {
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<OrderDTO>> getOrderById(
             @PathVariable Long id,
-            Authentication authentication
+            HttpServletRequest request
     ) {
-        Long userId = getUserIdFromAuth(authentication);
+        Long userId = getUserIdFromRequest(request);
         OrderDTO order = orderService.getOrderById(id, userId);
         return ResponseEntity.ok(ApiResponse.success(order));
     }
@@ -72,8 +73,23 @@ public class OrderController {
         return ResponseEntity.ok(ApiResponse.success("Estado actualizado exitosamente", order));
     }
     
-    private Long getUserIdFromAuth(Authentication authentication) {
-        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-        return Long.parseLong(userDetails.getUsername().split("@")[0].replaceAll("[^0-9]", ""));
+    /**
+     * Extrae userId del JWT token en el header Authorization.
+     * No depende de authentication.getCredentials() que puede ser null.
+     */
+    private Long getUserIdFromRequest(HttpServletRequest request) {
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            throw new BadRequestException("Usuario no autenticado");
+        }
+        
+        String token = authHeader.substring(7);
+        Long userId = jwtService.extractUserId(token);
+        
+        if (userId == null) {
+            throw new BadRequestException("Token inválido: no contiene userId");
+        }
+        
+        return userId;
     }
 }
