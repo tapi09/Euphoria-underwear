@@ -3,8 +3,8 @@ import Image from 'next/image'
 import dynamic from 'next/dynamic'
 import ProductGrid from '@/components/ProductGrid'
 
-// Carga dinámica del carousel para evitar problemas de hidratación SSR
-const ProductCarousel = dynamic(() => import('@/components/ProductCarousel'), { ssr: false })
+// Carga dinámica del carousel
+const ProductCarousel = dynamic(() => import('@/components/ProductCarousel'))
 
 export default function Home() {
   return (

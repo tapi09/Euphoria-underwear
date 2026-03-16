@@ -15,7 +15,6 @@ import java.math.BigDecimal;
 public class ShippingConfigDTO {
     private Long id;
     
-    @NotBlank(message = "La clave de configuración es obligatoria")
     private String configKey;
     
     @NotBlank(message = "El nombre es obligatorio")

@@ -24,14 +24,6 @@ function LoginForm() {
       const response = await authAPI.login(email, password)
 
       if (response.success && response.data) {
-        // ✅ Logs solo en desarrollo
-        if (process.env.NODE_ENV === 'development') {
-          console.log('✅ Login exitoso')
-          console.log('👤 Usuario:', response.data.email)
-          console.log('🎭 Rol:', response.data.role)
-          // NO loguear el token completo (sensible)
-        }
-
         // Guardar en store
         setAuth(
           {
@@ -65,7 +57,6 @@ function LoginForm() {
 
         setTimeout(() => {
           if (redirect) {
-            console.log('🔀 Redirigiendo a:', redirect)
             router.push(redirect)
           } else if (isAdmin) {
             router.push('/admin')
@@ -74,17 +65,9 @@ function LoginForm() {
           }
         }, 500)
       } else {
-        if (process.env.NODE_ENV === 'development') {
-          console.error('❌ Response success es false:', response)
-        }
         toast.error('Error en la respuesta del servidor')
       }
     } catch (error: any) {
-      // ✅ Logs solo en desarrollo
-      if (process.env.NODE_ENV === 'development') {
-        console.error('❌ Error de login:', error.response?.data?.message || error.message)
-      }
-
       const errorMessage = error.response?.data?.error
         || error.response?.data?.message
         || 'Error al iniciar sesión. Verificá tus credenciales.'

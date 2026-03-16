@@ -106,7 +106,7 @@ export default function Navbar() {
                     📦 Envíos
                   </Link>
                   <Link
-                    href="/cambios-devoluciones"
+                    href="/cambios"
                     className="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors"
                     onClick={() => setInfoOpen(false)}
                   >
@@ -225,7 +225,7 @@ export default function Navbar() {
             <Link href="/envios" className="block py-2 text-gray-700" onClick={() => setIsOpen(false)}>
               📦 Envíos
             </Link>
-            <Link href="/cambios-devoluciones" className="block py-2 text-gray-700" onClick={() => setIsOpen(false)}>
+            <Link href="/cambios" className="block py-2 text-gray-700" onClick={() => setIsOpen(false)}>
               🔄 Cambios y Devoluciones
             </Link>
             <Link href="/nosotros" className="block py-2 text-gray-700" onClick={() => setIsOpen(false)}>

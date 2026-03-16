@@ -1,18 +1,29 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { contentAPI } from '@/lib/api'
+import { contentAPI, contactAPI } from '@/lib/api'
+import { toast } from 'react-hot-toast'
+
+interface ContactForm {
+  name: string
+  email: string
+  subject: string
+  message: string
+}
 
 export default function ContactoPage() {
   const [config, setConfig] = useState<any>(null)
+  const [formData, setFormData] = useState<ContactForm>({
+    name: '',
+    email: '',
+    subject: '',
+    message: '',
+  })
+  const [loading, setLoading] = useState(false)
 
   useEffect(() => {
     async function loadConfig() {
       try {
-        // Try to find store_config inside all contents or by key if supported
-        // Since store_config is a specialized key, we try getByKey('store_config')
-        // But earlier I noted getByKey might not work for non-standard sections if backend checks existance of Enum or something.
-        // Assuming "store_config" is a valid key we created via Admin Config page.
         const response = await contentAPI.getByKey('store_config')
         if (response.success && response.data && response.data.content) {
           try {
@@ -33,6 +44,32 @@ export default function ContactoPage() {
   }
 
   const display = config || defaultConfig
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    
+    if (!formData.name || !formData.email || !formData.message) {
+      toast.error('Por favor completá todos los campos obligatorios')
+      return
+    }
+
+    setLoading(true)
+    try {
+      const response = await contactAPI.sendMessage(formData)
+      if (response.success) {
+        toast.success('Mensaje enviado correctamente. ¡Te responderemos pronto!')
+        setFormData({ name: '', email: '', subject: '', message: '' })
+      }
+    } catch (error: any) {
+      toast.error(error.response?.data?.error || 'Error al enviar el mensaje')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value })
+  }
 
   return (
     <div className="bg-gray-50 min-h-screen py-20">
@@ -98,27 +135,62 @@ export default function ContactoPage() {
 
             {/* Contact Form */}
             <div className="md:w-2/3 p-12">
-              <form className="space-y-6">
+              <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Nombre</label>
-                    <input type="text" className="w-full border-gray-200 border rounded-xl px-4 py-3 focus:ring-2 focus:ring-pink-500 transition-all outline-none" placeholder="Tu nombre" />
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Nombre *</label>
+                    <input 
+                      type="text" 
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      required
+                      className="w-full border-gray-200 border rounded-xl px-4 py-3 focus:ring-2 focus:ring-pink-500 transition-all outline-none" 
+                      placeholder="Tu nombre" 
+                    />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-                    <input type="email" className="w-full border-gray-200 border rounded-xl px-4 py-3 focus:ring-2 focus:ring-pink-500 transition-all outline-none" placeholder="tu@email.com" />
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Email *</label>
+                    <input 
+                      type="email" 
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      required
+                      className="w-full border-gray-200 border rounded-xl px-4 py-3 focus:ring-2 focus:ring-pink-500 transition-all outline-none" 
+                      placeholder="tu@email.com" 
+                    />
                   </div>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Asunto</label>
-                  <input type="text" className="w-full border-gray-200 border rounded-xl px-4 py-3 focus:ring-2 focus:ring-pink-500 transition-all outline-none" placeholder="¿En qué podemos ayudarte?" />
+                  <input 
+                    type="text" 
+                    name="subject"
+                    value={formData.subject}
+                    onChange={handleChange}
+                    className="w-full border-gray-200 border rounded-xl px-4 py-3 focus:ring-2 focus:ring-pink-500 transition-all outline-none" 
+                    placeholder="¿En qué podemos ayudarte?" 
+                  />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Mensaje</label>
-                  <textarea rows={4} className="w-full border-gray-200 border rounded-xl px-4 py-3 focus:ring-2 focus:ring-pink-500 transition-all outline-none" placeholder="Escribí tu mensaje aquí..."></textarea>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Mensaje *</label>
+                  <textarea 
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    required
+                    rows={4} 
+                    className="w-full border-gray-200 border rounded-xl px-4 py-3 focus:ring-2 focus:ring-pink-500 transition-all outline-none" 
+                    placeholder="Escribí tu mensaje aquí..."
+                  ></textarea>
                 </div>
-                <button type="submit" className="bg-pink-600 text-white px-8 py-4 rounded-xl font-bold hover:bg-pink-700 transition-all shadow-lg shadow-pink-200 w-full md:w-auto">
-                  Enviar Mensaje
+                <button 
+                  type="submit" 
+                  disabled={loading}
+                  className="bg-pink-600 text-white px-8 py-4 rounded-xl font-bold hover:bg-pink-700 transition-all shadow-lg shadow-pink-200 w-full md:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {loading ? 'Enviando...' : 'Enviar Mensaje'}
                 </button>
               </form>
             </div>

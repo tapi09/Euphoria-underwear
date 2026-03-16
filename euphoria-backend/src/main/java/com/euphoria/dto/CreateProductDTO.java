@@ -13,6 +13,8 @@ public class CreateProductDTO {
     @Size(max = 200)
     private String name;
     
+    private String slug;
+    
     @NotBlank(message = "Descripción es requerida")
     private String description;
     
@@ -30,6 +32,8 @@ public class CreateProductDTO {
     @NotNull(message = "Stock es requerido")
     @Min(value = 0, message = "Stock no puede ser negativo")
     private Integer stock;
+    
+    private Boolean active;
     
     @Size(max = 70)
     private String metaTitle;

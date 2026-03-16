@@ -19,10 +19,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
   useEffect(() => {
     const fetchProduct = async () => {
       try {
-        console.log('🔍 ProductDetailClient: Buscando producto con slug:', slug)
-
         if (!slug || slug === 'undefined') {
-          console.error('❌ Slug inválido:', slug)
           setError('Slug de producto inválido')
           toast.error('Error: Producto no especificado')
           setLoading(false)
@@ -33,25 +30,18 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
         setError(null)
 
         const response = await productAPI.getBySlug(slug)
-        console.log('📥 Response de API:', response)
 
         if (response.success && response.data) {
-          console.log('✅ Producto encontrado:', response.data.name)
           setProduct(response.data)
 
           if (response.data.variants && response.data.variants.length > 0) {
             setSelectedVariant(response.data.variants[0])
           }
         } else {
-          console.error('❌ Response sin data:', response)
           setError('Producto no encontrado')
           toast.error('Producto no encontrado')
         }
       } catch (error: any) {
-        console.error('❌ Error completo:', error)
-        console.error('❌ Error response:', error.response)
-        console.error('❌ Error data:', error.response?.data)
-
         const errorMsg = error.response?.data?.error
           || error.response?.data?.message
           || error.message

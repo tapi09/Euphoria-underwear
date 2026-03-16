@@ -14,7 +14,7 @@ public class RegisterRequestDTO {
     private String email;
     
     @NotBlank(message = "Contraseña es requerida")
-    @Size(min = 12, message = "Contraseña debe tener al menos 12 caracteres")
+    @Size(min = 8, message = "Contraseña debe tener al menos 8 caracteres")
     @Pattern(
         regexp = "^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[@#$%^&+=!*_-]).*$",
         message = "Contraseña debe contener: mayúscula, minúscula, número y símbolo (@#$%^&+=!*_-)"

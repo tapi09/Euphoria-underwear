@@ -264,6 +264,18 @@ export const shippingAPI = {
   },
 }
 
+export const contactAPI = {
+  sendMessage: async (data: {
+    name: string
+    email: string
+    subject: string
+    message: string
+  }) => {
+    const response = await api.post<ApiResponse<{ success: boolean; message: string }>>('/contact', data)
+    return response.data
+  },
+}
+
 export const adminAPI = {
   getMetrics: async (lowStockThreshold?: number) => {
     const response = await api.get<ApiResponse<any>>('/admin/metrics', {

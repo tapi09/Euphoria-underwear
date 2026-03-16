@@ -62,4 +62,27 @@ public class EmailService {
             log.error("Error sending shipping notification email", e);
         }
     }
+    
+    @Async
+    public void sendContactEmail(String name, String email, String subject, String message) {
+        try {
+            SimpleMailMessage mailMessage = new SimpleMailMessage();
+            mailMessage.setFrom(fromEmail);
+            mailMessage.setTo(fromEmail);
+            mailMessage.setSubject("📬 Nuevo contacto: " + subject);
+            mailMessage.setText(
+                    "Nuevo mensaje desde el formulario de contacto\n" +
+                    "===========================================\n\n" +
+                    "Nombre: " + name + "\n" +
+                    "Email: " + email + "\n" +
+                    "Asunto: " + subject + "\n\n" +
+                    "Mensaje:\n" + message
+            );
+            
+            mailSender.send(mailMessage);
+            log.info("Contact email received from: {} <{}>", name, email);
+        } catch (Exception e) {
+            log.error("Error sending contact email", e);
+        }
+    }
 }
