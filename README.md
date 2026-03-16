@@ -319,7 +319,7 @@ POST   /api/orders                 # Crear orden
 
 ## Testing
 
-### Ejecutar Tests de Autenticación
+### Backend (JUnit + Spring Test)
 
 ```bash
 cd euphoria-backend
@@ -330,20 +330,52 @@ mvn test
 # Solo tests de Auth
 mvn test -Dtest=AuthIntegrationTest
 
+# Tests de productos
+mvn test -Dtest=ProductIntegrationTest
+
+# Tests de carrito
+mvn test -Dtest=CartIntegrationTest
+
+# Tests de órdenes
+mvn test -Dtest=OrderIntegrationTest
+
 # Test específico
 mvn test -Dtest=AuthIntegrationTest#testAdminLoginSuccess
+
+# Tests con coverage
+mvn test -Djacoco.skip=false
+```
+
+### Frontend (Vitest)
+
+```bash
+cd euphoria-frontend
+
+# Instalar dependencias (si no están)
+npm install
+
+# Ejecutar tests
+npm test
+
+# Tests con UI
+npm run test:ui
+
+# Coverage
+npm run test:coverage
 ```
 
 ### Tests Incluidos
 
-- ✅ Admin login success
-- ✅ User login success
-- ✅ Incorrect password (401)
-- ✅ Non-existent user (401)
-- ✅ Inactive user (401)
-- ✅ Register user
-- ✅ Duplicate email registration
-- ✅ Field validation
+#### Backend
+- ✅ AuthIntegrationTest - Login, registro, validación
+- ✅ ProductIntegrationTest - CRUD productos, filtros, paginación
+- ✅ CartIntegrationTest - Carrito, agregar, actualizar, remover
+- ✅ OrderIntegrationTest - Órdenes, estados, permisos
+
+#### Frontend
+- ✅ cartStore.test.ts - Tests del store de carrito
+- ✅ authStore.test.ts - Tests del store de autenticación
+- ✅ ProductCard.test.tsx - Tests del componente ProductCard
 
 ## Deployment
 
